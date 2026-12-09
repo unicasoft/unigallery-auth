@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>UniGallery</title>
+</head>
+<body style="font-family:sans-serif;padding:24px;font-size:18px;line-height:1.5">
+<p id="message">TV'ye dönülüyor…</p>
+<p><a id="return-link" href="#" style="display:none">TV'ye dönmek için dokunun</a></p>
+<script>
+// UniGallery giriş dönüş sayfası.
+// Google girişi bitince telefon buraya gelir; sayfa telefonu ev ağı üzerinden TV'ye geri yollar.
+// Kod bu sayfada saklanmaz, hiçbir sunucuya gönderilmez; tek başına işe yaramaz (PKCE).
+(function () {
+  var parameters = new URLSearchParams(window.location.search);
+  var state = parameters.get('state') || '';
+  var parts = state.split(':');
+  var host = parts[0];
+  var port = parts[1];
+  var privateAddress = /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/;
+  var message = document.getElementById('message');
+
+  // Yalnız ev ağındaki bir TV adresine yönlendir (açık yönlendirme olmasın).
+  if (parts.length !== 3 || !privateAddress.test(host) || !/^\d{2,5}$/.test(port)) {
+    message.textContent = 'Geçersiz istek. TV\'deki QR kodu yeniden okutun.';
+    return;
+  }
+
+  var target = 'http://' + host + ':' + port + '/cb' + window.location.search;
+  // Kodu adres çubuğundan ve tarayıcı geçmişinden kaldır.
+  window.history.replaceState(null, '', window.location.pathname);
+
+  var link = document.getElementById('return-link');
+  link.href = target;
+  link.style.display = 'inline';
+  window.location.replace(target);
+})();
+</script>
+</body>
+</html>
